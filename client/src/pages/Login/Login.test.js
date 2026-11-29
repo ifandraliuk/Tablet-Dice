@@ -18,9 +18,19 @@ jest.mock("../../features/auth/AuthSlice", () => ({
 }));
 
 beforeEach(() => {
+  localStorage.clear();
   mockAuth = { user: null, registered: false, isError: false, isSuccess: false, message: "" };
   mockDispatch.mockClear();
   mockNavigate.mockClear();
+});
+
+test.each([false, true])("preserves crafting favorites when logged out or login fails (error: %s)", (isError) => {
+  localStorage.setItem("craftingFavorites:hero", '["recipe"]');
+  localStorage.setItem("fraction", "Algor");
+  mockAuth.isError = isError;
+  render(<Login />);
+  expect(localStorage.getItem("craftingFavorites:hero")).toBe('["recipe"]');
+  expect(localStorage.getItem("fraction")).toBeNull();
 });
 
 test("uses all origin colors in the decorative gradient", () => {

@@ -21,6 +21,7 @@ import { getGeneral, getProfession } from "../../features/player/playerSlice";
 import ItemIcon from "../../components/ItemIcon";
 import { itemNames } from "../../data/ConstVariables";
 import { getOriginAccentStyle } from "../../data/OriginColors";
+import { getProfessionImageSrc, handleProfessionImageError } from "../../data/professionImages";
 import "../../Styles/ThemedModal.css";
 
 const getEquipmentTileClass = (equippedItem) => {
@@ -29,7 +30,7 @@ const getEquipmentTileClass = (equippedItem) => {
     itemNames?.rarity?.[equippedItem?.enchantment?.rarity ?? item?.rarity] ??
     "unknown";
 
-  return `inventory-item inventory-equipment__slot inventory-item--rarity-${rarity}`;
+  return `inventory-item inventory-equipment__slot item-rarity-${rarity}`;
 };
 
 const Equipment = memo(({ setShowInfo, onSelectEmptySlot, selectedSlot, err }) => {
@@ -279,10 +280,12 @@ const Equipment = memo(({ setShowInfo, onSelectEmptySlot, selectedSlot, err }) =
             <img
               key={`${profession._id}-${general.sex}`}
               className="userclass-img"
-              src={`/classes_img/${general.sex === "männlich" ? "m" : "w"}/${profession._id}.svg`}
+              src={getProfessionImageSrc(profession._id, general.sex)}
               alt={`${profession.name} Klasse`}
               onError={(event) => {
-                event.currentTarget.hidden = true;
+                if (handleProfessionImageError(event, profession._id)) {
+                  event.currentTarget.hidden = true;
+                }
               }}
             />
           )}

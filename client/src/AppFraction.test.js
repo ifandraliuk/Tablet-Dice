@@ -26,6 +26,7 @@ jest.mock("./pages/Diary/index", () => () => null);
 jest.mock("./pages/Companions/index", () => () => null);
 jest.mock("./pages/Dashboard/index", () => () => <div>Dashboard</div>);
 jest.mock("./pages/Atlas", () => () => null);
+jest.mock("./pages/Crafting", () => () => <div>Herstellung</div>);
 
 function renderApp(path = "/player") {
   const store = configureStore({ reducer: { auth: authReducer, player: playerReducer } });
@@ -47,6 +48,14 @@ test("does not fetch an origin before character creation is complete", async () 
 beforeEach(() => {
   localStorage.clear();
   playerService.getFraction.mockReset();
+});
+
+test("keeps the crafting route while loading the character background", async () => {
+  playerService.getFraction.mockResolvedValueOnce("Algor");
+  const { store, container } = renderApp("/crafting");
+  act(() => { store.dispatch(login.fulfilled({ _id: "hero", token: "token" }, "1")); });
+  expect(screen.getByText("Herstellung")).toBeInTheDocument();
+  await waitFor(() => expect(container.querySelector(".Algor-bg")).toBeInTheDocument());
 });
 
 test("loads the origin background immediately after login and refreshes it for another character", async () => {
