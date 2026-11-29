@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useSelector } from "react-redux";
+import { getGeneral } from "../../features/player/playerSlice";
 import Equipment from "./Equipment";
 
 jest.mock("react-redux", () => ({
@@ -13,10 +14,11 @@ jest.mock("../../features/inventory/inventorySlice", () => ({
   getUserWeapons: jest.fn(),
 }));
 jest.mock("../../features/player/playerSlice", () => ({
+  getGeneral: jest.fn(),
   getProfession: jest.fn(),
 }));
 
-const renderEquipment = (armorBoni) => {
+const renderEquipment = (armorBoni, player = { fractionTheme: "Welles" }) => {
   useSelector.mockImplementation((selector) =>
     selector({
       inventory: {
@@ -25,7 +27,7 @@ const renderEquipment = (armorBoni) => {
         armorCategory: "Mittel",
         armorBoni,
       },
-      player: { fractionTheme: "Welles" },
+      player,
     })
   );
   return render(<Equipment onSelectEmptySlot={jest.fn()} />);
@@ -90,4 +92,27 @@ test("shows zero resistance when bonuses are unavailable", () => {
   renderEquipment(undefined);
   expect(screen.getByRole("group", { name: "Magie: 0" })).toBeInTheDocument();
   expect(screen.getByRole("group", { name: "Wasser: 0" })).toBeInTheDocument();
+});
+
+test.each([
+  ["männlich", "m"],
+  ["weiblich", "w"],
+])("shows the %s profession image in equipment", (sex, folder) => {
+  renderEquipment([], {
+    fractionTheme: "Welles",
+    profession: { _id: "test", name: "Testprofession" },
+    general: { sex },
+  });
+  expect(screen.getByRole("img", { name: "Testprofession Klasse" }))
+    .toHaveAttribute("src", `/classes_img/${folder}/test.svg`);
+});
+
+test("waits for the character's sex before showing the profession image", () => {
+  renderEquipment([], {
+    fractionTheme: "Welles",
+    profession: { _id: "test", name: "Testprofession" },
+    general: {},
+  });
+  expect(screen.queryByRole("img", { name: "Testprofession Klasse" })).not.toBeInTheDocument();
+  expect(getGeneral).toHaveBeenCalled();
 });

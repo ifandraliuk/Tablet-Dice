@@ -1,8 +1,8 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
-import creationReducer from "../../features/creation/creationSlice";
+import creationReducer, { setGeneralInfo } from "../../features/creation/creationSlice";
 import Profession from "./Profession";
 
 jest.mock("../../features/creation/creationService", () => ({}));
@@ -19,6 +19,7 @@ test.each([
     reducer: { creation: creationReducer },
     preloadedState: { creation: { ...initialState, professionList: [profession] } },
   });
+
   render(<Provider store={store}><Profession /></Provider>);
   fireEvent.click(screen.getByRole("button", { name: "Testprofession" }));
   const badge = screen.getByText(category);
@@ -30,4 +31,19 @@ test.each([
   } else {
     expect(badge.querySelector("svg")).toBeNull();
   }
+});
+
+test("updates the profession image when the character's sex changes", () => {
+  const profession = { _id: "test", name: "Testprofession", abilities: [] };
+  const initialState = creationReducer(undefined, { type: "init" });
+  const store = configureStore({
+    reducer: { creation: creationReducer },
+    preloadedState: { creation: { ...initialState, professionList: [profession] } },
+  });
+  render(<Provider store={store}><Profession /></Provider>);
+  fireEvent.click(screen.getByRole("button", { name: "Testprofession" }));
+  const image = document.querySelector(".create-profession__details img");
+  expect(image).toHaveAttribute("src", "/classes_img/m/test.svg");
+  act(() => store.dispatch(setGeneralInfo({ name: "sex", value: "weiblich" })));
+  expect(image).toHaveAttribute("src", "/classes_img/w/test.svg");
 });

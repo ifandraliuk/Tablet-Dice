@@ -17,7 +17,7 @@ import {
   getCategoryBoni,
   getUserWeapons,
 } from "../../features/inventory/inventorySlice";
-import { getProfession } from "../../features/player/playerSlice";
+import { getGeneral, getProfession } from "../../features/player/playerSlice";
 import ItemIcon from "../../components/ItemIcon";
 import { itemNames } from "../../data/ConstVariables";
 import { getOriginAccentStyle } from "../../data/OriginColors";
@@ -41,11 +41,12 @@ const Equipment = memo(({ setShowInfo, onSelectEmptySlot, selectedSlot, err }) =
   );
   const { armor, armorCategory, armorBoni, mainWeapon, secondWeapon } =
     useSelector((state) => state.inventory);
-  const { profession, fractionTheme } = useSelector((state) => state.player);
+  const { profession, general, fractionTheme } = useSelector((state) => state.player);
   // console.log(equipped, mainWeapon, secondWeapon);
   useEffect(() => {
     dispatch(getUserWeapons());
     dispatch(getProfession());
+    dispatch(getGeneral());
   }, []);
 
   const getArmorBonusValue = (armorType) => {
@@ -274,10 +275,11 @@ const Equipment = memo(({ setShowInfo, onSelectEmptySlot, selectedSlot, err }) =
           })}
         </div>
         <div className="inventory-equipment__character">
-          {profession?._id && (
+          {profession?._id && (general?.sex === "männlich" || general?.sex === "weiblich") && (
             <img
+              key={`${profession._id}-${general.sex}`}
               className="userclass-img"
-              src={`/classes_img/${profession._id}.svg`}
+              src={`/classes_img/${general.sex === "männlich" ? "m" : "w"}/${profession._id}.svg`}
               alt={`${profession.name} Klasse`}
               onError={(event) => {
                 event.currentTarget.hidden = true;
