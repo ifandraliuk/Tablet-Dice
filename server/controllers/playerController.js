@@ -54,13 +54,22 @@ const getLevel = asyncHandler(async (req, res) => {
 // @route GET /player/general
 // @access Private
 
+const getGeneralData = (general) => {
+  const data = general.toObject();
+  if (!data.origin && data["origin "]) {
+    data.origin = data["origin "];
+  }
+  return data;
+};
+
 const getGeneral = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user || !user?.general ) {
     res.status(500).json({ message: "Spieler oder data nicht gefunden" });
+    return;
   }
 
-  res.status(200).json(user.general);
+  res.status(200).json(getGeneralData(user.general));
 });
 
 // @desc get fraction
@@ -74,8 +83,9 @@ const getFraction= asyncHandler(async (req, res) => {
     return;
   }
 
-  const origin = user.general?.origin?.trim().split(/\s+/);
-  const originName = origin?.[origin.length - 1];
+  const origin = user.general && getGeneralData(user.general).origin;
+  const parts = typeof origin === "string" ? origin.trim().split(/\s+/) : [];
+  const originName = parts[parts.length - 1];
   if (!originName) {
     res.status(404).json({ message: "Herkunft nicht gefunden" });
     return;

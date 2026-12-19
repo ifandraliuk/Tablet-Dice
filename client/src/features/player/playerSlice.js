@@ -152,7 +152,11 @@ export const getGeneral = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const token = thunkAPI.getState().auth.user.token;
-      return await playerService.getGeneral(token);
+      const general = await playerService.getGeneral(token);
+      if (!general || typeof general !== "object" || Array.isArray(general)) {
+        throw new Error("Allgemeine Charakterdaten sind ungültig.");
+      }
+      return general;
     } catch (error) {
       const msg =
         (error.response &&
@@ -589,11 +593,6 @@ export const playerSlice = createSlice({
         state.isLoading = true;
       })
       .addCase(getGeneral.fulfilled, (state, action) => {
-        if (state.fractionTheme?.length === 0) {
-          const fraction = action.payload.origin.split(" ");
-          const fractionTheme = fraction ? fraction[fraction.length - 1] : "";
-          localStorage.setItem("fraction", fractionTheme);
-        }
         state.isLoading = false;
         state.isSuccess = true;
         state.general = action.payload;
